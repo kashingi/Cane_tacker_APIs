@@ -172,7 +172,7 @@ public class PlantationServiceImpl implements PlantationService {
 
     @Override
     @Transactional
-    public ResponseEntity<?> deletePlantation(Long id) {
+    public ResponseEntity<?> deactivatePlantation(Long id) {
         try {
             // Only ADMIN can delete a plantation
             if (!SecurityUtils.isAdmin()) {
@@ -195,10 +195,41 @@ public class PlantationServiceImpl implements PlantationService {
                     "Plantation marked as INACTIVE: " + newplantation.getLocationName()
             );
 
-            return CaneTrackUtils.getResponseEntity("Plantation deleted successfully", HttpStatus.OK);
+            return CaneTrackUtils.getResponseEntity("Plantation deactivated successfully", HttpStatus.OK);
 
         } catch (Exception ex) {
             log.info(ex.getMessage(), ex);
+        }
+        return CaneTrackUtils.getResponseEntity(CanetrackConstants.SOMETHING_WENT_WRONG, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @Override
+    public ResponseEntity<?> activatePlantation(Long id) {
+        try {
+            // Only ADMIN can delete a plantation
+            if (!SecurityUtils.isAdmin()) {
+                return CaneTrackUtils.getResponseEntity(CanetrackConstants.UNAUTHORIZED_ACCESS, HttpStatus.FORBIDDEN);
+            }
+
+            Optional<Plantation> optional = plantationRepository.findById(id);
+            if (optional.isEmpty()) {
+                return CaneTrackUtils.getResponseEntity("Plantation not found", HttpStatus.NOT_FOUND);
+            }
+            Plantation newplantation = optional.get();
+            newplantation.setStatus("ACTIVE");
+            plantationRepository.save(newplantation);
+
+            // ========== AUDIT LOG ==========
+            auditLogService.saveLog(
+                    "ACTIVATE",
+                    "Plantation",
+                    newplantation.getId(),
+                    "Plantation marked as ACTIVE: " + newplantation.getLocationName()
+            );
+
+            return CaneTrackUtils.getResponseEntity("Plantation activated successfully", HttpStatus.OK);
+        } catch (Exception ex) {
+            log.info(ex.getMessage());
         }
         return CaneTrackUtils.getResponseEntity(CanetrackConstants.SOMETHING_WENT_WRONG, HttpStatus.INTERNAL_SERVER_ERROR);
     }

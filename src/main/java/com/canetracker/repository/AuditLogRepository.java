@@ -11,5 +11,5 @@ import java.nio.channels.FileChannel;
 public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
     Page<AuditLog> findAllByOrderByCreatedAtDesc(Pageable pageable);
 
-    Page<AuditLog> findByUsernameContainingIgnoreCaseOrderByCreatedAtDesc(String username, Pageable pageable);
+    Page<AuditLog> findByUsernameContainingIgnoreCaseOrderByCreatedAtDesc(java.lang.String username, Pageable pageable);
 }

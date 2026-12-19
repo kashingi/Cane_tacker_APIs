@@ -23,6 +23,7 @@ public class PlantationController {
 
     @GetMapping(path = "/getAllPlantations")
     public ResponseEntity<?> getAllPlantations() {
+
         return plantationService.getAllPlantations();
     }
 
@@ -36,8 +37,13 @@ public class PlantationController {
         return plantationService.updatePlantation(id, plantationDto);
     }
 
-    @DeleteMapping("/deletePlantation/{id}")
-    public ResponseEntity<?> deletePlantation(@PathVariable Long id) {
-        return plantationService.deletePlantation(id);
+    @PutMapping("/activatePlantation/{id}")
+    public ResponseEntity<?> activatePlantation(@PathVariable Long id) {
+        return plantationService.activatePlantation(id);
+    }
+
+    @PutMapping("/deactivatePlantation/{id}")
+    public ResponseEntity<?> deactivatePlantation(@PathVariable Long id) {
+        return plantationService.deactivatePlantation(id);
     }
 }

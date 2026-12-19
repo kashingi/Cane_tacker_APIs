@@ -13,5 +13,7 @@ public interface PlantationService {
 
     ResponseEntity<?> updatePlantation(Long id, PlantationRequestDto plantationDto);
 
-    ResponseEntity<?> deletePlantation(Long id);
+    ResponseEntity<?> deactivatePlantation(Long id);
+
+    ResponseEntity<?> activatePlantation(Long id);
 }

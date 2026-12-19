@@ -4,5 +4,5 @@ import org.springframework.http.ResponseEntity;
 
 //Add your annotations here
 public interface DashboardService {
-    ResponseEntity<?> getDashboard(Integer year, String period);
+    ResponseEntity<?> getDashboard(java.lang.Integer year, String period);
 }
