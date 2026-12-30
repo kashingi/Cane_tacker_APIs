@@ -15,10 +15,13 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findByPasswordResetToken(String token);
 
-    @Query("SELECT u FROM User u WHERE u.role IN ('OWNER', 'USER') AND u.active = true ORDER BY u.fullName ASC")
+    //@Query("SELECT u FROM User u WHERE u.role IN ('OWNER', 'USER') AND u.active = true ORDER BY u.fullName ASC")
+    @Query("SELECT u FROM User u WHERE u.role <> 'ADMIN' AND u.active = true ORDER BY u.fullName ASC")
     List<User> findAssignableOwners();
 
-    List<User> findAllByOrderByCreatedAtDesc();
+    List<User> findAllByRoleNotOrderByCreatedAtDesc(String role);
 
     Optional<User> findByIdAndActiveTrue(Long id);
+
+    Optional<User> findByFullName(String fullName);
 }

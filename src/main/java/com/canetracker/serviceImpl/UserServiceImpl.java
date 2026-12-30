@@ -2,6 +2,7 @@ package com.canetracker.serviceImpl;
 
 import com.canetracker.constants.CanetrackConstants;
 import com.canetracker.dto.UpdateUserDto;
+import com.canetracker.dto.UserDto;
 import com.canetracker.dto.UserResponseDto;
 import com.canetracker.entity.User;
 import com.canetracker.repository.UserRepository;
@@ -14,8 +15,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 //Add your annotations here
@@ -25,6 +28,30 @@ import java.util.stream.Collectors;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
+
+
+    @Override
+    public ResponseEntity<String> addUser(UserDto userDto) {
+        try {
+            if (userRepository.findByFullName(userDto.getFullName()).isPresent()) {
+                return CaneTrackUtils.getResponseEntity("Name already exists", HttpStatus.BAD_REQUEST);
+            }
+            User user = new User();
+            user.setFullName(userDto.getFullName());
+            user.setRole("FIELD OFFICER");
+            user.setActive(false);
+            user.setCreatedAt(Instant.now());
+            user.setUpdatedAt(Instant.now());
+
+            //Save user
+            userRepository.save(user);
+
+            return CaneTrackUtils.getResponseEntity("User created successfully", HttpStatus.CREATED);
+        } catch (Exception ex) {
+            log.info(ex.getMessage());
+        }
+        return CaneTrackUtils.getResponseEntity(CanetrackConstants.SOMETHING_WENT_WRONG, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
 
     @Override
     public ResponseEntity<?> getAssignableOwners() {
@@ -52,7 +79,7 @@ public class UserServiceImpl implements UserService {
                 return CaneTrackUtils.getResponseEntity(CanetrackConstants.UNAUTHORIZED_ACCESS, HttpStatus.FORBIDDEN);
             }
 
-            List<UserResponseDto> response = userRepository.findAllByOrderByCreatedAtDesc()
+            List<UserResponseDto> response = userRepository.findAllByRoleNotOrderByCreatedAtDesc("ADMIN")
                     .stream()
                     .map(this::mapToDto)
                     .collect(Collectors.toList());
@@ -104,8 +131,8 @@ public class UserServiceImpl implements UserService {
 
             if (userDto.getRole() != null && !userDto.getRole().isBlank()) {
                 String role = userDto.getRole().trim().toUpperCase();
-                if (!List.of("ADMIN", "OWNER", "USER").contains(role)) {
-                    return CaneTrackUtils.getResponseEntity("Invalid role. Allowed: ADMIN, OWNER, USER", HttpStatus.BAD_REQUEST);
+                if (!List.of("FIELD ATTENDANT", "FIELD OFFICER", "OFFICER").contains(role)) {
+                    return CaneTrackUtils.getResponseEntity("Invalid role. Allowed: FIELD ATTENDANT, FIELD OFFICER, OFFICER", HttpStatus.BAD_REQUEST);
                 }
                 user.setRole(role);
             }
@@ -139,7 +166,8 @@ public class UserServiceImpl implements UserService {
             User user = optionalUser.get();
 
             // Prevent deleting yourself
-            if (user.getEmail().equalsIgnoreCase(SecurityUtils.getCurrentUser())) {
+            if (user.getEmail() != null &&
+                    user.getEmail().equalsIgnoreCase(SecurityUtils.getCurrentUser())) {
                 return CaneTrackUtils.getResponseEntity("You cannot deactivate your own account", HttpStatus.BAD_REQUEST);
             }
 

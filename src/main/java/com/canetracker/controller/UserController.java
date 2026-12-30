@@ -1,6 +1,7 @@
 package com.canetracker.controller;
 
 import com.canetracker.dto.UpdateUserDto;
+import com.canetracker.dto.UserDto;
 import com.canetracker.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -18,7 +19,14 @@ public class UserController {
 
     @GetMapping("/getOwners")
     public ResponseEntity<?> getAssignableOwners() {
+
         return userService.getAssignableOwners();
+    }
+
+    //Add user
+    @PostMapping(path = "/addUser")
+    public ResponseEntity<String> addUser(@RequestBody UserDto userDto) {
+        return userService.addUser(userDto);
     }
 
     /**

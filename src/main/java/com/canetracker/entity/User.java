@@ -20,10 +20,10 @@ public class User {
     @Column(nullable = false)
     private String fullName;
 
-    @Column(nullable = false, unique = true)
+    @Column(unique = true)
     private String email;
 
-    @Column(nullable = false)
+    @Column
     private String password;
 
     @Column(nullable = false)
@@ -32,7 +32,7 @@ public class User {
     @Column(nullable = false)
     private boolean active;
 
-    @Column(nullable = false)
+    @Column
     private boolean emailVerified;
 
     @Column(unique = true)
